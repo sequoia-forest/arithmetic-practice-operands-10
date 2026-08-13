@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10以内数字加减法练习</title>
+  <style>
+    :root {
+      --bg: #fff7e8;
+      --ink: #293241;
+      --muted: #5d6d7e;
+      --panel: #ffffff;
+      --line: #ead7b9;
+      --green: #2e9d62;
+      --red: #d94f44;
+      --blue: #277da1;
+      --yellow: #ffd166;
+      --orange: #f4a261;
+      --shadow: 0 18px 45px rgba(82, 58, 31, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Arial Rounded MT Bold", "Nunito", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 12% 16%, rgba(255, 209, 102, 0.42) 0 110px, transparent 111px),
+        radial-gradient(circle at 88% 10%, rgba(39, 125, 161, 0.16) 0 130px, transparent 131px),
+        linear-gradient(180deg, #fff7e8 0%, #e7f6f2 100%);
+    }
+
+    .app {
+      width: min(1040px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 28px 18px 22px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 18px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 6vw, 4.2rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .mascot {
+      width: clamp(82px, 18vw, 150px);
+      aspect-ratio: 1;
+      flex: 0 0 auto;
+      filter: drop-shadow(0 14px 16px rgba(82, 58, 31, 0.13));
+    }
+
+    .main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .practice {
+      min-height: 520px;
+      background: var(--panel);
+      border: 3px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: clamp(18px, 4vw, 34px);
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .practice::after {
+      content: "";
+      position: absolute;
+      right: -44px;
+      bottom: -44px;
+      width: 190px;
+      aspect-ratio: 1;
+      background:
+        linear-gradient(90deg, transparent 47%, rgba(39, 125, 161, 0.18) 48% 52%, transparent 53%),
+        linear-gradient(0deg, transparent 47%, rgba(39, 125, 161, 0.18) 48% 52%, transparent 53%);
+      transform: rotate(8deg);
+      pointer-events: none;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .pill {
+      min-height: 42px;
+      padding: 9px 14px;
+      border: 2px solid #c7dfdd;
+      border-radius: 999px;
+      color: var(--blue);
+      background: #eefaf8;
+      font-size: 1rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .question {
+      position: relative;
+      z-index: 1;
+      min-height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 2vw, 22px);
+      font-size: clamp(3.5rem, 13vw, 8.8rem);
+      line-height: 1;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .number {
+      min-width: 1.25em;
+      color: var(--ink);
+      text-shadow: 0 6px 0 rgba(255, 209, 102, 0.35);
+    }
+
+    .operator {
+      color: var(--orange);
+    }
+
+    .answer-area {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      justify-items: center;
+      align-content: start;
+      gap: 14px;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .answer-line {
+      display: flex;
+      width: min(100%, 490px);
+      gap: 10px;
+      align-items: center;
+    }
+
+    .answer-display {
+      width: 100%;
+      min-width: 0;
+      height: 76px;
+      border: 3px solid #b7cfd0;
+      border-radius: 8px;
+      color: var(--ink);
+      background: #fbfffe;
+      font: inherit;
+      font-size: 2.6rem;
+      font-weight: 900;
+      text-align: center;
+      outline: none;
+      display: grid;
+      place-items: center;
+      user-select: none;
+    }
+
+    .answer-display:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 5px rgba(39, 125, 161, 0.14);
+    }
+
+    .answer-display.empty {
+      color: #a8b8ba;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      color: #1f2a35;
+      font: inherit;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 0 rgba(82, 58, 31, 0.18);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+
+    button:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(82, 58, 31, 0.18);
+    }
+
+    button:hover {
+      filter: brightness(1.02);
+    }
+
+    .check {
+      width: 124px;
+      height: 76px;
+      background: var(--yellow);
+      font-size: 1.28rem;
+      flex: 0 0 auto;
+    }
+
+    .feedback {
+      min-height: 58px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: clamp(1.2rem, 4vw, 1.8rem);
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .feedback.good {
+      color: var(--green);
+      background: #edf9f1;
+    }
+
+    .feedback.try {
+      color: var(--red);
+      background: #fff0ef;
+    }
+
+    .keypad {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      width: min(100%, 490px);
+      justify-self: center;
+    }
+
+    .keypad button {
+      height: 58px;
+      background: #e9f6ff;
+      color: #22577a;
+      font-size: 1.7rem;
+    }
+
+    .keypad .wide {
+      grid-column: span 2;
+      background: #ffe8b5;
+      font-size: 1.12rem;
+    }
+
+    .side {
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 14px;
+    }
+
+    .stats,
+    .settings,
+    .garden {
+      background: rgba(255, 255, 255, 0.78);
+      border: 2px solid rgba(234, 215, 185, 0.9);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat {
+      min-height: 84px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 2px solid #e9dfca;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    .settings {
+      display: grid;
+      gap: 10px;
+    }
+
+    .settings button {
+      min-height: 52px;
+      background: #cae9ff;
+      color: #184e77;
+      font-size: 1rem;
+    }
+
+    .garden {
+      min-height: 180px;
+      display: grid;
+      align-content: start;
+      gap: 12px;
+    }
+
+    .garden-title {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    .stars {
+      min-height: 90px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-content: flex-start;
+    }
+
+    .star {
+      width: 32px;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #fff4c2;
+      color: #d89000;
+      font-size: 1.15rem;
+      animation: pop 0.26s ease-out both;
+    }
+
+    footer {
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .confetti {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .piece {
+      position: absolute;
+      top: -20px;
+      width: 12px;
+      height: 18px;
+      border-radius: 3px;
+      animation: fall 900ms ease-in forwards;
+    }
+
+    @keyframes pop {
+      from {
+        transform: scale(0.4);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(280deg);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .app {
+        padding: 18px 12px;
+      }
+
+      header {
+        align-items: flex-start;
+      }
+
+      .main {
+        grid-template-columns: 1fr;
+      }
+
+      .practice {
+        min-height: 500px;
+      }
+
+      .side {
+        grid-template-columns: 1fr;
+      }
+
+      .answer-line {
+        flex-direction: column;
+      }
+
+      .check {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>加减法小练习</h1>
+      </div>
+      <svg class="mascot" viewBox="0 0 160 160" role="img" aria-label="笑脸铅笔">
+        <rect x="58" y="18" width="44" height="112" rx="18" fill="#ffd166" stroke="#293241" stroke-width="5"/>
+        <path d="M58 34 L80 7 L102 34 Z" fill="#f4a261" stroke="#293241" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M72 17 L80 7 L88 17 Z" fill="#293241"/>
+        <rect x="58" y="116" width="44" height="28" rx="10" fill="#ef476f" stroke="#293241" stroke-width="5"/>
+        <circle cx="72" cy="67" r="5" fill="#293241"/>
+        <circle cx="88" cy="67" r="5" fill="#293241"/>
+        <path d="M70 85 Q80 96 92 85" fill="none" stroke="#293241" stroke-width="5" stroke-linecap="round"/>
+        <path d="M42 72 Q20 64 26 43" fill="none" stroke="#293241" stroke-width="6" stroke-linecap="round"/>
+        <path d="M118 72 Q140 64 134 43" fill="none" stroke="#293241" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+    </header>
+
+    <main class="main">
+      <section class="practice" aria-label="加减法练习">
+        <div class="top-row">
+          <div class="pill" id="rangeText">数字10以内</div>
+          <div class="pill">第 <span id="round">1</span> 题</div>
+        </div>
+
+        <div class="question" aria-live="polite">
+          <span class="number" id="leftNumber">8</span>
+          <span class="operator" id="operator">+</span>
+          <span class="number" id="rightNumber">5</span>
+          <span class="operator">=</span>
+          <span class="number">?</span>
+        </div>
+
+        <div class="answer-area">
+          <div id="answerLabel">用下面的数字键写答案</div>
+          <div class="answer-line">
+            <div class="answer-display empty" id="answer" role="textbox" aria-readonly="true" aria-labelledby="answerLabel" aria-describedby="feedback" tabindex="0">?</div>
+            <button class="check" id="checkButton" type="button">完成</button>
+          </div>
+          <div class="feedback" id="feedback">准备好了吗？</div>
+        </div>
+
+        <div class="keypad" aria-label="数字键盘">
+          <button type="button" data-key="1">1</button>
+          <button type="button" data-key="2">2</button>
+          <button type="button" data-key="3">3</button>
+          <button type="button" data-key="4">4</button>
+          <button type="button" data-key="5">5</button>
+          <button type="button" data-key="6">6</button>
+          <button type="button" data-key="7">7</button>
+          <button type="button" data-key="8">8</button>
+          <button type="button" data-key="9">9</button>
+          <button type="button" class="wide" data-clear="true">擦掉</button>
+          <button type="button" data-key="0">0</button>
+        </div>
+      </section>
+
+      <aside class="side" aria-label="练习信息">
+        <section class="stats">
+          <div class="stat-grid">
+            <div class="stat">
+              <div><strong id="correct">0</strong><span>答对</span></div>
+            </div>
+            <div class="stat">
+              <div><strong id="streak">0</strong><span>连续答对</span></div>
+            </div>
+            <div class="stat">
+              <div><strong id="total">0</strong><span>完成</span></div>
+            </div>
+            <div class="stat">
+              <div><strong id="accuracy">0%</strong><span>正确率</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings">
+          <button id="newQuestion" type="button">换一题</button>
+          <button id="reset" type="button">重新开始</button>
+        </section>
+
+        <section class="garden">
+          <p class="garden-title">每答对一题，收集一颗星星</p>
+          <div class="stars" id="stars" aria-live="polite"></div>
+        </section>
+      </aside>
+    </main>
+
+    <footer>题目随机出现，等号左边的数字都在 10 以内。</footer>
+  </div>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+  <script>
+    const leftNumber = document.querySelector("#leftNumber");
+    const rightNumber = document.querySelector("#rightNumber");
+    const operator = document.querySelector("#operator");
+    const answer = document.querySelector("#answer");
+    const feedback = document.querySelector("#feedback");
+    const checkButton = document.querySelector("#checkButton");
+    const newQuestionButton = document.querySelector("#newQuestion");
+    const resetButton = document.querySelector("#reset");
+    const roundText = document.querySelector("#round");
+    const correctText = document.querySelector("#correct");
+    const streakText = document.querySelector("#streak");
+    const totalText = document.querySelector("#total");
+    const accuracyText = document.querySelector("#accuracy");
+    const stars = document.querySelector("#stars");
+    const confetti = document.querySelector("#confetti");
+    const keypad = document.querySelector(".keypad");
+
+    let current = { left: 0, right: 0, operator: "+", result: 0 };
+    let stats = { correct: 0, total: 0, streak: 0, round: 1 };
+    let locked = false;
+    let answerValue = "";
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function makeQuestion() {
+      if (Math.random() > 0.5) {
+        const left = randomInt(0, 10);
+        const right = randomInt(0, 10);
+        current = { left, right, operator: "+", result: left + right };
+      } else {
+        const left = randomInt(0, 10);
+        const right = randomInt(0, left);
+        current = { left, right, operator: "-", result: left - right };
+      }
+
+      leftNumber.textContent = current.left;
+      operator.textContent = current.operator;
+      rightNumber.textContent = current.right;
+      answerValue = "";
+      updateAnswerDisplay();
+      locked = false;
+      feedback.className = "feedback";
+      feedback.textContent = "想一想，再写答案。";
+      roundText.textContent = stats.round;
+    }
+
+    function updateAnswerDisplay() {
+      answer.textContent = answerValue || "?";
+      answer.classList.toggle("empty", answerValue === "");
+    }
+
+    function updateStats() {
+      correctText.textContent = stats.correct;
+      streakText.textContent = stats.streak;
+      totalText.textContent = stats.total;
+      accuracyText.textContent = stats.total ? `${Math.round(stats.correct / stats.total * 100)}%` : "0%";
+    }
+
+    function addStar() {
+      const star = document.createElement("span");
+      star.className = "star";
+      star.textContent = "★";
+      stars.appendChild(star);
+      while (stars.children.length > 20) {
+        stars.removeChild(stars.firstElementChild);
+      }
+    }
+
+    function burst() {
+      const colors = ["#ffd166", "#06d6a0", "#ef476f", "#118ab2", "#f4a261"];
+      for (let i = 0; i < 18; i += 1) {
+        const piece = document.createElement("span");
+        piece.className = "piece";
+        piece.style.left = `${randomInt(8, 92)}vw`;
+        piece.style.background = colors[randomInt(0, colors.length - 1)];
+        piece.style.animationDelay = `${randomInt(0, 160)}ms`;
+        confetti.appendChild(piece);
+        setTimeout(() => piece.remove(), 1200);
+      }
+    }
+
+    function nextQuestionSoon() {
+      stats.round += 1;
+      setTimeout(makeQuestion, 850);
+    }
+
+    function checkAnswer() {
+      if (locked) return;
+
+      if (answerValue === "") {
+        feedback.className = "feedback try";
+        feedback.textContent = "先点一个数字吧。";
+        return;
+      }
+
+      const guess = Number(answerValue);
+      stats.total += 1;
+      locked = true;
+
+      if (guess === current.result) {
+        stats.correct += 1;
+        stats.streak += 1;
+        feedback.className = "feedback good";
+        feedback.textContent = stats.streak >= 3 ? "太棒了，连续答对！" : "答对啦！";
+        addStar();
+        burst();
+        updateStats();
+        nextQuestionSoon();
+        return;
+      }
+
+      stats.streak = 0;
+      feedback.className = "feedback try";
+      feedback.textContent = `差一点，${current.left} ${current.operator} ${current.right} = ${current.result}`;
+      updateStats();
+      setTimeout(() => {
+        stats.round += 1;
+        makeQuestion();
+      }, 1500);
+    }
+
+    function appendDigit(digit) {
+      if (locked) return;
+      answerValue = `${answerValue}${digit}`.slice(0, 2);
+      updateAnswerDisplay();
+    }
+
+    checkButton.addEventListener("click", checkAnswer);
+    newQuestionButton.addEventListener("click", () => {
+      if (!locked) stats.round += 1;
+      makeQuestion();
+    });
+    resetButton.addEventListener("click", () => {
+      stats = { correct: 0, total: 0, streak: 0, round: 1 };
+      stars.textContent = "";
+      updateStats();
+      makeQuestion();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key >= "0" && event.key <= "9") {
+        appendDigit(event.key);
+      }
+      if (event.key === "Backspace" || event.key === "Delete") {
+        answerValue = "";
+        updateAnswerDisplay();
+      }
+      if (event.key === "Enter") {
+        checkAnswer();
+      }
+    });
+
+    keypad.addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.dataset.clear) {
+        answerValue = "";
+        updateAnswerDisplay();
+        return;
+      }
+      appendDigit(button.dataset.key);
+    });
+
+    updateStats();
+    makeQuestion();
+  </script>
+</body>
+</html>
